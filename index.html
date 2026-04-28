@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paperclip AI Company Orchestrator</title>
+  <meta name="description" content="Company-style orchestration layer for AI agents with departments, tickets, budgets, tool calls, reviews, and governance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #5e5e5e;
+      --soft: #f4f4f4;
+      --panel: #fafafa;
+      --line: #d2d2d2;
+      --line-strong: #8d8d8d;
+      --shade: #e8e8e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-color: var(--line-strong);
+      text-underline-offset: 0.18em;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    .masthead {
+      border-top: 3px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 20px 0 24px;
+      margin-bottom: 28px;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      max-width: 12ch;
+      margin: 0;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .deck {
+      margin: 18px 0 0;
+      max-width: 70ch;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .summary-strip article {
+      border: 1px solid var(--ink);
+      padding: 12px 14px;
+      background: var(--panel);
+    }
+
+    .summary-strip h2,
+    .summary-strip p {
+      margin: 0;
+    }
+
+    .summary-strip h2 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-strip p {
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .article {
+      min-width: 0;
+    }
+
+    .rail {
+      position: sticky;
+      top: 18px;
+      border: 1px solid var(--ink);
+      padding: 16px;
+      background: var(--panel);
+    }
+
+    .rail h2 {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .rail p,
+    .rail li {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .rail ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .section {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 18px;
+      padding: 20px 0 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .margin-note {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-body h2 {
+      margin: 0 0 12px;
+      font-size: 1.36rem;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 8px;
+    }
+
+    .section-body p {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+
+    .section-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .fine-print {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .callout {
+      border-left: 3px solid var(--ink);
+      padding: 12px 14px;
+      background: var(--soft);
+      margin: 16px 0;
+    }
+
+    .callout p {
+      margin: 0;
+    }
+
+    .committee-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      table-layout: fixed;
+    }
+
+    .committee-table caption {
+      caption-side: bottom;
+      text-align: left;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    .committee-table th,
+    .committee-table td {
+      border: 1px solid var(--line);
+      padding: 10px 10px 9px;
+      vertical-align: top;
+      font-size: 0.93rem;
+    }
+
+    .committee-table th {
+      background: var(--soft);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .committee-table td strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .comparison-grid,
+    .policy-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .comparison-grid > *,
+    .policy-grid > * {
+      flex: 1 1 280px;
+    }
+
+    .comparison-card,
+    .policy-card {
+      border: 1px solid var(--ink);
+      padding: 14px;
+      background: var(--panel);
+    }
+
+    .comparison-card h3,
+    .policy-card h3,
+    figure h3 {
+      margin: 0 0 8px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .comparison-card p,
+    .policy-card p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .comparison-card p:last-child,
+    .policy-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .metric-list li {
+      margin-bottom: 8px;
+    }
+
+    figure {
+      margin: 18px 0;
+      border: 1px solid var(--ink);
+      padding: 12px;
+      background: #fcfcfc;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .diagram-title {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .diagram-stage {
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .mermaid-diagram {
+      min-width: 640px;
+      font-size: 13px;
+    }
+
+    .mermaid-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .mermaid-diagram .label,
+    .mermaid-diagram .nodeLabel,
+    .mermaid-diagram .edgeLabel {
+      line-height: 1.15;
+    }
+
+    .mermaid-diagram foreignObject {
+      overflow: visible;
+    }
+
+    .mermaid-diagram .label div,
+    .mermaid-diagram .nodeLabel p,
+    .mermaid-diagram .edgeLabel p {
+      margin: 0;
+      padding: 2px 4px;
+      line-height: 1.15;
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--ink);
+      padding-top: 16px;
+      margin-top: 28px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .summary-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .margin-note {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .page {
+        width: min(100% - 20px, 1180px);
+      }
+
+      h1 {
+        max-width: none;
+      }
+
+      .diagram-stage {
+        padding: 4px;
+      }
+
+      .mermaid-diagram {
+        min-width: 520px;
+        font-size: 12px;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    window.addEventListener("load", async function () {
+      if (!window.mermaid) return;
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "loose",
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff",
+          primaryTextColor: "#111111",
+          primaryBorderColor: "#111111",
+          lineColor: "#111111",
+          secondaryColor: "#f4f4f4",
+          tertiaryColor: "#fafafa",
+          background: "#ffffff",
+          mainBkg: "#ffffff",
+          secondBkg: "#f4f4f4",
+          tertiaryBkg: "#fafafa",
+          textColor: "#111111",
+          nodeBorder: "#111111",
+          clusterBkg: "#fafafa",
+          clusterBorder: "#8d8d8d",
+          edgeLabelBackground: "#ffffff",
+          actorBkg: "#ffffff",
+          actorBorder: "#111111",
+          actorTextColor: "#111111",
+          signalColor: "#111111",
+          signalTextColor: "#111111",
+          labelBoxBkgColor: "#f4f4f4",
+          labelBoxBorderColor: "#111111",
+          labelTextColor: "#111111",
+          loopTextColor: "#111111",
+          noteBkgColor: "#f4f4f4",
+          noteBorderColor: "#8d8d8d",
+          noteTextColor: "#111111",
+          activationBkgColor: "#f4f4f4",
+          activationBorderColor: "#111111",
+          labelColor: "#111111",
+          altBackground: "#f4f4f4",
+          fillType0: "#ffffff",
+          fillType1: "#f4f4f4",
+          fillType2: "#e8e8e8",
+          fillType3: "#d2d2d2",
+          fillType4: "#fafafa",
+          fillType5: "#efefef",
+          fillType6: "#e0e0e0",
+          fillType7: "#d8d8d8",
+          fontFamily: "Helvetica Neue, Arial, sans-serif",
+          fontSize: "13px"
+        },
+        flowchart: {
+          useMaxWidth: true,
+          htmlLabels: true,
+          curve: "linear",
+          nodeSpacing: 58,
+          rankSpacing: 72,
+          padding: 18
+        },
+        sequence: {
+          useMaxWidth: true,
+          actorMargin: 72,
+          messageMargin: 48,
+          diagramMarginX: 24,
+          diagramMarginY: 18,
+          boxMargin: 18,
+          boxTextMargin: 8,
+          noteMargin: 12
+        },
+        journey: {
+          useMaxWidth: true,
+          diagramMarginX: 28,
+          diagramMarginY: 24,
+          leftMargin: 90,
+          rightMargin: 28,
+          taskMargin: 60
+        },
+        state: {
+          useMaxWidth: true,
+          edgeLengthFactor: 1.1
+        },
+        mindmap: {
+          useMaxWidth: true
+        }
+      });
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (error) {
+          console.warn("Mermaid font readiness check failed", error);
+        }
+      }
+      await new Promise(function (resolve) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(resolve);
+        });
+      });
+      mermaid.run({ querySelector: ".mermaid-diagram" });
+    });
+  </script>
+    
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <p class="kicker">Multi-Agent Operations · LLM / RAG / Agentic Systems · Product Case Study</p>
+      <h1>Paperclip AI Company Orchestrator</h1>
+      <p class="deck">A 60-person marketing agency was running 14 AI-powered workflows across different teams -- content generation, social scheduling, competitor analysis, report writing, lead scoring -- but there was no coordination. The content team's AI was generating blog posts that contradicted the competitor analysis team's positioning. Social posts were scheduled without checking if supporting articles were published. Costs were spiraling at $8,200/month because every team was independently calling GPT-4 without budget visibility. Paperclip was built to orchestrate all AI agents like departments in a company, with shared goals, budget allocation, cross-department dependencies, and a management layer that prevents conflicting outputs.</p>
+      <div class="summary-strip" aria-label="Executive summary strip">
+        <article><h2>Primary Use</h2><p>Product launch sequence: competitor analysis runs first and produces positioning notes. Content AI uses those notes as constraints. Social AI schedules posts only after content is published. Analytics AI sets up tracking. Total budget capped at $340 per launch.</p></article><article><h2>System Built</h2><p>An orchestration layer managing 14 AI workflows across departments with task dependencies, per-department token budgets, workspace isolation, and shared memory for brand constraints.</p></article><article><h2>Critical Control</h2><p>Per-department token budgets with 80% threshold alerts</p></article><article><h2>Business Outcome</h2><p>AI spend cut from $8,200/month to $4,100/month. Content contradictions eliminated (previously 3-4 per month). Launch coordination reduced from 2 weeks to 3 days.</p></article>
+      </div>
+    </header>
+
+    <div style="border-left:3px solid #333;padding:0.75rem 1.2rem;margin:1.5rem 0 1rem;background:rgba(0,0,0,0.04);border-radius:0 6px 6px 0;font-size:0.95rem;">
+      <strong>Implementation Lens:</strong> Built the orchestration layer around task dependencies and execution order across 14 AI workflows. Per-department token budgets with alerts at 80% threshold. Workspace isolation so each department's context is sandboxed. Shared memory for cross-department facts (brand guidelines, pricing, competitor data). Cost tracking dashboard with per-project and per-department breakdowns. 3-person build over 12 weeks, with input from each department lead during workflow mapping.
+    </div>
+    <div style="margin:0.5rem 0 2rem;font-size:0.85rem;color:#666;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <strong style="margin-right:4px;">Stack:</strong>
+      <span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Agent Orchestration</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Multi-Agent Systems</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Budget Governance</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Workflow Design</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Tool Integrations</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Workspace Isolation</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Cost Tracking</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Operations Dashboards</span>
+    </div>
+
+    <div class="layout">
+      <main class="article">
+        <section class="section" id="problem">
+          <aside class="margin-note">
+            Section I<br>
+            Operating Problem
+          </aside>
+          <div class="section-body">
+            <h2>Section I · Why this system exists as an operating product rather than a feature demo</h2>
+            <p>A 60-person marketing agency had 14 AI-powered workflows running independently across teams. The content team used AI to generate blog posts. The social team used AI to schedule posts. The competitor analysis team used AI to track market positioning. The problem was none of these workflows talked to each other. Blog posts were going live that contradicted the competitor analysis team's positioning recommendations. Social posts promoted articles that hadn't been published yet. And the monthly AI bill had ballooned to $8,200 because every team was making uncapped API calls.</p><p>The contradiction problem came to a head with a specific incident. The content team's AI generated a blog post positioning the agency's client as "the most affordable option in the market." The same week, the social media team's AI published posts emphasizing "premium quality and exclusive service." A client saw both, called the account manager, and said "Which one is it? Do you even know your own positioning?" That call was the catalyst for building Paperclip. The account manager couldn't explain how it happened because neither team knew what the other was producing. There was no shared source of truth for brand positioning that both AI workflows referenced.</p><p>The cost spiral was equally invisible. Without visibility into AI usage, each team was calling GPT-4 independently. The social team was regenerating posts 4-5 times per piece to get the tone right, burning through tokens on each iteration. The content team was using GPT-4 for tasks that a cheaper model could handle -- formatting, spell-checking, restructuring bullet points. Nobody knew who was spending what until the monthly invoice arrived as a single line item with no per-team breakdown. When the agency finally traced costs by API key, they found that 3 teams accounted for 72% of the spend.</p><p>Paperclip was built to be the management layer. It treats AI workflows like departments in a company: each has a defined role, a token budget, access to shared brand guidelines, and dependency rules that prevent execution until upstream work is complete. When a new product launch is planned, the orchestrator creates a "launch project" where competitor analysis must finish before content generation starts, and social scheduling waits until content is published and approved.</p><p>The hardest challenge was not technical -- it was political. Each department had its own AI tools and didn't want to give up autonomy. The budget visibility feature is what changed the conversation. When the analytics dashboard showed which teams were spending how much on AI, department leads started asking for coordination instead of resisting it.</p>
+            <div class="callout">
+              <p><strong>Value delivered.</strong> AI spend cut from $8,200/month to $4,100/month through budget governance. Content contradictions eliminated entirely (previously 3-4 per month). Launch coordination time reduced from 2 weeks to 3 days. All 14 AI workflows now operating under unified governance with per-department cost tracking.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="flow">
+          <aside class="margin-note">
+            Section II<br>
+            Flow Design
+          </aside>
+          <div class="section-body">
+            <h2>Section II · The system must be readable as a flow before it can be trusted in production</h2>
+            <p>The orchestration layer manages task dependencies and execution order across 14 AI workflows. Each department operates in an isolated workspace with its own context sandbox, but shares a common memory layer for brand guidelines, pricing rules, and competitor data. Per-department token budgets are enforced with alerts at the 80% threshold, and the cost tracking dashboard shows spend per project and per department in real-time.</p>
+            <p>Real-life scenario: When a new product launch is planned, the orchestrator creates a "launch project" with dependencies. Competitor analysis runs first and produces positioning notes. The content team's AI uses those notes as constraints when generating blog and landing page copy. The social team's AI schedules posts only after content is published and approved by the content lead. The analytics team's AI sets up conversion tracking for all launched assets. Total budget is capped at $340 for the entire launch sequence.</p>
+            <p>The dependency engine is the core of the orchestration layer. Each task in a project specifies its dependencies and outputs. The competitor analysis task outputs a "positioning document" that becomes a required input for all content generation tasks. If the positioning document changes -- say the competitor analysis team updates it because a rival launched a new product mid-campaign -- all downstream content is automatically flagged for review. This prevents the contradiction problem at its root because every piece of content traces back to a single source of truth. The system maintains a version history of shared documents so teams can see what changed and when, and content generated against an outdated version is highlighted in the dashboard.</p>
+            <figure aria-labelledby="architecture-caption">
+              <p class="diagram-title">Diagram A · Architecture Overview</p>
+              <svg viewBox="0 0 1160 330" role="img" aria-label="Paperclip AI Company Orchestrator architecture diagram">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111111"></path>
+    </marker>
+  </defs>
+  <rect width="1160" height="330" rx="28" fill="#ffffff" />
+  <text x="60" y="52" font-size="16" font-family="JetBrains Mono" fill="#111111" letter-spacing="2">ARCHITECTURE OVERVIEW</text>
+  <text x="60" y="88" font-size="34" font-family="Sora" fill="#111111" font-weight="800">PAPERCLIP AI COMPANY ORCHESTRATOR</text>
+  <rect x="60" y="110" width="220" height="108" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="170" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Founder defines</text><text x="170" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">business goal</text><path d="M 280 164 L 335 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="335" y="110" width="220" height="108" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="445" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Agents create and</text><text x="445" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">pick tickets</text><path d="M 555 164 L 610 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="610" y="110" width="220" height="108" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="720" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Manager reviews</text><text x="720" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">outputs</text><path d="M 830 164 L 885 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="885" y="110" width="220" height="108" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="995" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Revenue report is</text><text x="995" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">generated</text>
+</svg>
+              <figcaption id="architecture-caption">The architecture is shaped by execution boundary, integration dependency, and where human or system control must intervene.</figcaption>
+            </figure>
+            <p>The operational sequence below is the narrow path that has to stay legible under real deployment pressure.</p>
+            <figure aria-labelledby="workflow-caption">
+              <p class="diagram-title">Diagram B · End-to-End Flow</p>
+              <svg viewBox="0 0 1020 620" role="img" aria-label="Paperclip AI Company Orchestrator flow diagram">
+  <rect width="1020" height="620" rx="28" fill="#ffffff" />
+  <text x="70" y="42" font-size="16" font-family="JetBrains Mono" fill="#111111" letter-spacing="2">END-TO-END FLOW</text>
+  <rect x="70" y="70" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="99" r="18" fill="#111111" /><text x="110" y="105" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">1</text><text x="150" y="94" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Founder defines business goal</text><path d="M 110 128 L 110 156" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="156" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="185" r="18" fill="#111111" /><text x="110" y="191" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">2</text><text x="150" y="180" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Departments and agents are created</text><path d="M 110 214 L 110 242" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="242" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="271" r="18" fill="#111111" /><text x="110" y="277" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">3</text><text x="150" y="266" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Agents create and pick tickets</text><path d="M 110 300 L 110 328" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="328" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="357" r="18" fill="#111111" /><text x="110" y="363" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">4</text><text x="150" y="352" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Tools execute work</text><path d="M 110 386 L 110 414" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="414" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="443" r="18" fill="#111111" /><text x="110" y="449" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">5</text><text x="150" y="438" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Manager reviews outputs</text><path d="M 110 472 L 110 500" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="500" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="529" r="18" fill="#111111" /><text x="110" y="535" text-anchor="middle" font-size="15" font-family="JetBrains Mono" fill="#ffffff">6</text><text x="150" y="524" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Revenue report is generated</text>
+</svg>
+              <figcaption id="workflow-caption">Each transition marks where latency, control, or approval assumptions become visible to the user or operator.</figcaption>
+            </figure>
+            <ul class="metric-list">
+              <li>Launch project is created with cross-department dependencies and $340 budget cap</li><li>Competitor analysis department runs first, produces positioning notes to shared memory</li><li>Content department generates copy using positioning notes as constraints</li><li>Content lead reviews and approves output before social department is unblocked</li><li>Social department schedules posts, analytics department sets up tracking</li><li>Cost dashboard updates with per-department spend and remaining budget</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section" id="surfaces">
+          <aside class="margin-note">
+            Section III<br>
+            Platform Surfaces
+          </aside>
+          <div class="section-body">
+            <h2>Section III · Integrations, monetization, and security define whether the system is commercially real</h2>
+            <p>The platform became necessary when the agency's monthly AI bill hit $8,200 and nobody could explain where the money was going. The budget governance layer was the first feature that got buy-in from leadership. Once department leads could see their own spend alongside everyone else's, they started requesting the dependency management and shared context features that made the whole system work.</p>
+            <div class="comparison-grid">
+              <article class="comparison-card">
+                <h3>Key Features</h3>
+                <ul class="metric-list">
+                  <li>Task dependency orchestration across 14 AI workflows</li><li>Per-department token budgets with 80% threshold alerts</li><li>Workspace isolation (each department's context is sandboxed)</li><li>Shared memory for cross-department facts (brand guidelines, pricing, competitor data)</li><li>Contradiction detection across content types (blog vs. social vs. email)</li><li>Cost tracking dashboard with per-project and per-department breakdowns</li><li>Cascading failure handling when upstream departments produce low-quality output</li><li>Contradiction detection across all active content: flags when new output conflicts with published material</li><li>Token budget alerts at 80% threshold with automatic downgrade to cheaper models for non-critical tasks</li><li>Brand voice consistency checker: scores every output against brand guidelines before release</li><li>Cross-department knowledge base: shared facts (pricing, features, competitor data) that all AI agents access</li>
+                </ul>
+              </article>
+              <article class="comparison-card">
+                <h3>Business Context</h3>
+                <p>60-person marketing agency with 14 uncoordinated AI workflows. Content contradicted competitor analysis 3-4 times per month. Social promoted unpublished articles. Monthly AI spend at $8,200 with zero budget visibility across teams.</p>
+                <p>Spend halved to $4,100/month. Content contradictions eliminated. Launch coordination from 2 weeks to 3 days. All 14 workflows under unified governance.</p>
+              </article>
+            </div>
+            <table class="committee-table">
+              <caption>Commercial and control surfaces summarized as operating requirements rather than optional add-ons.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Surface</th>
+                  <th scope="col">Role In The System</th>
+                  <th scope="col">Why It Matters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Integrations</strong>OpenAI GPT-4, content management systems, social scheduling tools, analytics platforms, shared brand guideline repository</td><td>Each department's AI needed access to different tools. Content needed CMS access. Social needed scheduling APIs. The orchestrator managed which department could call which external service.</td><td>Without integration governance, teams were making redundant API calls to the same services. The orchestrator deduplicated requests and cached shared data like competitor reports.</td></tr><tr><td><strong>Revenue Model</strong>3-person build over 12 weeks with input from each department lead during workflow mapping</td><td>The $4,100/month savings versus the $8,200 previous spend paid for the 12-week build within 3 months. Budget visibility alone justified the investment to leadership.</td><td>Each department lead participated in workflow mapping sessions to define their AI usage patterns, dependencies, and budget tolerance. This took 2 weeks and was the most important phase of the project.</td></tr><tr><td><strong>Security Boundary</strong>Per-department token budgets (80% alerts), workspace isolation, shared memory access controls</td><td>Each department can only read shared memory (brand guidelines, competitor data) but cannot modify other departments' workspace. Budget overruns trigger alerts to department leads and pause non-critical tasks.</td><td>The budget governance feature changed behavior fastest. Once teams saw their spend relative to output quality, they started optimizing prompts and reducing redundant calls voluntarily.</td></tr>
+              </tbody>
+            </table>
+            <figure aria-labelledby="operating-caption">
+              <p class="diagram-title">Diagram C · Operating Map</p>
+              <svg viewBox="0 0 1140 430" role="img" aria-label="Paperclip AI Company Orchestrator operating map"><rect width="1140" height="430" rx="28" fill="#ffffff" /><text x="60" y="48" font-size="16" font-family="JetBrains Mono" fill="#111111" letter-spacing="2">OPERATING MAP</text><rect x="60" y="84" width="310" height="288" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="84" y="122" font-size="18" font-family="JetBrains Mono" fill="#111111" font-weight="700">USE CASE</text><text x="84" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">Running coordinated AI work</text><text x="84" y="184" font-size="19" font-family="IBM Plex Sans" fill="#111111">across teams of agents that</text><text x="84" y="208" font-size="19" font-family="IBM Plex Sans" fill="#111111">need budgets, approvals,</text><text x="84" y="232" font-size="19" font-family="IBM Plex Sans" fill="#111111">tickets, workspaces, and</text><text x="84" y="256" font-size="19" font-family="IBM Plex Sans" fill="#111111">management visibility.</text><rect x="410" y="84" width="310" height="288" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="434" y="122" font-size="18" font-family="JetBrains Mono" fill="#111111" font-weight="700">CONTROL</text><text x="434" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">Agent budget limits</text><text x="434" y="202" font-size="19" font-family="IBM Plex Sans" fill="#111111">Approval gates</text><text x="434" y="244" font-size="19" font-family="IBM Plex Sans" fill="#111111">Isolated workspaces</text><rect x="760" y="84" width="310" height="288" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="784" y="122" font-size="18" font-family="JetBrains Mono" fill="#111111" font-weight="700">COMMERCIAL</text><text x="784" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">AI agency automation</text><text x="784" y="202" font-size="19" font-family="IBM Plex Sans" fill="#111111">Per-agent seat license</text><text x="784" y="244" font-size="19" font-family="IBM Plex Sans" fill="#111111">Managed AI operations</text><text x="784" y="268" font-size="19" font-family="IBM Plex Sans" fill="#111111">service</text></svg>
+              <figcaption id="operating-caption">Use case, commercial model, and control model need to reinforce one another or the product stalls during implementation review.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="delivery">
+          <aside class="margin-note">
+            Section IV<br>
+            Delivery Path
+          </aside>
+          <div class="section-body">
+            <h2>Section IV · Delivery discipline decides whether the first version proves the right thing</h2>
+            <div class="comparison-grid">
+              <article class="comparison-card">
+                <h3>Difficulty Faced</h3>
+                <p>Defining "contradiction detection" across different content types was the hardest design problem. A blog post saying "we're the premium option" while a social post said "affordable for everyone" is an obvious conflict. But what about tone differences? Or emphasis differences? We settled on a constraint-based approach: shared positioning notes act as guardrails, and any generated content is checked against them before publishing. This caught 3-4 contradictions per month that previously went live.</p>
+                <p>Handling cascading failures was the second challenge. When the competitor analysis department produced a low-quality report (missing data, outdated sources), everything downstream was affected. We added quality gates between departments so a human reviewer could reject upstream output and send it back before downstream work began.</p>
+                <p>The workflow mapping process was the most time-intensive part of the build. Each of the 14 AI workflows was documented by spending a half-day with the team lead to map inputs, outputs, dependencies, quality criteria, and failure modes. This process revealed that 5 workflows had undocumented dependencies on other teams' outputs -- they were copying and pasting information between tools manually, which is exactly where contradictions crept in. The social team was manually copying pricing from the sales team's spreadsheet. The content team was manually pulling competitor quotes from the analysis team's Notion page. None of these handoffs were tracked, versioned, or validated. Making them explicit and automated eliminated the source of contradictions.</p>
+                <p>Budget governance implementation required behavioral change, not just tooling. Each department got a monthly token budget based on their historical usage plus 20% buffer. When the social team hit 80% of their budget in week 2 of the first month, they initially complained that the system was constraining them. After reviewing their usage data, they discovered that 40% of their tokens were spent on regeneration loops -- generating a post, rejecting it because the tone wasn't right, regenerating it with a slightly different prompt, rejecting again, and repeating. They restructured their prompts with clearer brand guidelines and tone instructions, which reduced regeneration by 60% and brought them well under budget. The system taught them to write better prompts, which was an unintended but valuable side effect.</p>
+              </article>
+              <article class="comparison-card">
+                <h3>Client Coordination Method</h3>
+                <p>The 3-person team spent the first 2 weeks of the 12-week build doing workflow mapping sessions with each department lead. The content lead, social lead, competitor analysis lead, and analytics lead each walked through their AI usage patterns, dependencies, and pain points. Those sessions revealed the contradiction problem and the budget blindness that were driving the project.</p>
+                <p>Best fit: Marketing agencies, content operations, multi-team AI coordination</p>
+                <ul class="metric-list">
+                  <li>The budget governance feature was built first because it had the most immediate impact. When the analytics dashboard showed $8,200/month with per-department breakdowns, leadership approved the rest of the project within a week.</li><li>Getting teams to agree on shared brand constraints took longer than building the constraint system. The 2-week workflow mapping phase was essential for buy-in.</li>
+                </ul>
+              </article>
+            </div>
+            <figure aria-labelledby="mermaid-caption">
+              <p class="diagram-title">Diagram D · AI Company Structure Diagram</p>
+              <div class="diagram-stage">
+                <div class="mermaid mermaid-diagram">flowchart TD
+    A[Business Goal] --&gt; B[Manager Agent]
+    B --&gt; C[Research Agent]
+    B --&gt; D[Sales Agent]
+    B --&gt; E[Support Agent]
+    B --&gt; F[Finance Agent]
+    C --&gt; G[Lead List]
+    D --&gt; H[Outreach Drafts]
+    E --&gt; I[Client Response&lt;br/&gt;Handling]
+    F --&gt; J[Cost and ROI&lt;br/&gt;Tracking]
+    G --&gt; K[Human Review]
+    H --&gt; K
+    I --&gt; K
+    J --&gt; K
+    K --&gt; L[Approved&lt;br/&gt;Business Actions]</div>
+              </div>
+              <figcaption id="mermaid-caption">This project-specific flow is rendered directly with Mermaid so the visual stays relevant to the operating narrative instead of appearing as source text.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="decision">
+          <aside class="margin-note">
+            Section V<br>
+            Decision Boundary
+          </aside>
+          <div class="section-body">
+            <h2>Section V · The most important design choice is usually the boundary that fails first</h2>
+            <p>The decision that mattered most was building the budget dashboard before the orchestration logic. When leadership saw that the agency was spending $8,200/month on AI with no per-department attribution, the rest of the project got immediate budget and executive support. If we had started with the dependency management or contradiction detection, adoption would have stalled.</p>
+            <p>The dependency model between departments is what eliminated the content contradictions. Before Paperclip, the social team could publish posts about a product positioning that the competitor analysis team had already flagged as outdated. Now, social scheduling is blocked until content is published and the positioning notes in shared memory are current.</p>
+            <p>The biggest change wasn't technical -- it was cultural. Before Paperclip, each team thought of their AI workflows as independent tools that belonged to their department. After Paperclip, they started thinking of them as departments in a shared organization with shared goals and shared constraints. The content lead started attending social team planning meetings because she realized her positioning documents directly affected their output quality. The analytics lead began providing feedback on content structure because he could see which formats performed best in the tracking data. This cross-team collaboration hadn't happened in 2 years of working separately. Paperclip didn't just coordinate AI workflows -- it forced the human teams behind them to coordinate too.</p>
+            <div class="policy-grid">
+              <article class="policy-card">
+                <h3>Biggest Surprise</h3>
+                <p>Budget visibility changed team behavior faster than any coordination feature. Once department leads could see their AI spend next to other teams' spend, they started voluntarily optimizing prompts and reducing redundant calls. The spend dropped from $8,200 to $4,100 before the dependency management features were even fully deployed.</p>
+              </article>
+              <article class="policy-card">
+                <h3>Next Step</h3>
+                <p>The agency wants to add a "launch template" feature that pre-configures the entire dependency chain, budget allocation, and quality gates for standard launch types (product launch, campaign launch, quarterly report). This would reduce launch setup from 2 hours to 15 minutes and standardize quality across all launches.</p>
+              </article>
+            </div>
+            <p class="fine-print">Related directions for the same portfolio theme: openclaw-personal-operations-agent, n8n-ai-workflow-automation-hub, openrouter-model-gateway-for-ai-apps.</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rail">
+        <h2>Review Rail</h2>
+        <p>Multi-Agent Operations</p>
+        <p style="margin:8px 0 12px;">LLM / RAG / Agentic Systems</p>
+        <ul>
+          <li>AI spend cut from $8,200/month to $4,100/month</li>
+          <li>14 workflows under unified governance, contradictions eliminated</li>
+          <li>3-person team, 12-week build, 60-person agency</li>
+        </ul>
+        <h2 style="margin-top:18px;">Related Threads</h2>
+        <ul>
+          <li>Openclaw Personal Operations Agent</li><li>N8N Ai Workflow Automation Hub</li><li>Openrouter Model Gateway For Ai Apps</li>
+        </ul>
+      </aside>
+    </div>
+
+    <p class="footer-note">This document follows the same editorial pattern as the NPA case study template: monochrome sections, margin-note navigation, summary strip, sticky review rail, and inline SVG figures.</p>
+  </div>
+  <script type="application/json" id="blog-config">{"slug": "paperclip-ai-company-orchestrator"}</script>
+</body>
+</html>
